@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* (Your CSS remains same, no major changes needed) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #000000 0%, #878787 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(to right, #FF9A9E, #FAD0C4);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-radius: 20px;
+        }
+
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            padding-left: 30px;
+            padding-right: 30px;
+            margin-top: 14px;
+            margin-bottom: -20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .content {
+            padding: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5ee;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #FF9A9E, #FAD0C4);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 154, 158, 0.3);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            background-color: #f4f4f4;
+        }
+
+        .error {
+            margin-top: 15px;
+            padding: 10px;
+            color: red;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-newspaper"></i> Fake News Prediction</h1>
+            <p>Enter News Article</p>
+            <div class ="student-info">
+            <p>Name: Areeba Noor</p>
+            <p>Reg no: SP23-BCS-021</p>
+            </div>
+        </div>
+        
+
+        <div class="content">
+            <form id="prediction-form">
+
+                <!-- News Article -->
+                <div class="input-group">
+                    <label>News Article</label>
+                    <textarea id="news_article" name="news" rows="4" required></textarea>
+                </div>
+
+                <button type="submit" class="btn">
+                    Predict
+                </button>
+
+            </form>
+
+            <div class="error" id="error"></div>
+
+            <div class="result" id="result">
+                <h3>Prediction Result:</h3>
+                <div id="prediction-output"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('prediction-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const news_article = document.getElementById('news_article').value;
+
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('result');
+            const outputDiv = document.getElementById('prediction-output');
+
+            errorDiv.style.display = 'none';
+            outputDiv.textContent = "Predicting...";
+            resultDiv.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('news', news_article);
+
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error("Server Error");
+                }
+
+                const data = await response.json();
+
+
+                if (data.prediction) {
+                    outputDiv.textContent = data.prediction;
+                    resultDiv.style.display = 'block';
+                } else {
+                    throw new Error(data.error || "Unknown error");
+                }
+
+
+            } catch (error) {
+                errorDiv.textContent = "Error getting prediction. Please try again.";
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+
+</body>
+</html>
